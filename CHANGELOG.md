@@ -2,6 +2,12 @@
 
 Notes reconstructed from repository commits and manifest versions. Historical dates identify version changes in Git, not previously published releases. Versions absent from the recorded history are not invented. Categories without changes are omitted.
 
+## 1.3.1 (2026-12-01)
+
+### Fixed
+
+- `test-first` hook: a flow typed by the user (`/craft:craft`, `/design:style`) lets production edits pass when the prompt starts with `<command-message>` before `<command-name>`. Before, the hook denied every production edit of that flow.
+
 ## 1.3.0 (2026-11-16)
 
 ### Added

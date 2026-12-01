@@ -27,6 +27,11 @@ test('the craft or the style flow, loaded by Claude or typed by the user, lets t
   }
 })
 
+test('a flow typed by the user passes when the command message comes before the command name', () => {
+  const typed = userText('<command-message>craft:craft</command-message>\n<command-name>/craft:craft</command-name>\n<command-args>x</command-args>')
+  assert.strictEqual(edit('src/Badge.tsx', [typed]).status, 0)
+})
+
 test('without a transcript the hook lets the edit pass', () => {
   const result = runRule('test-first', { file_path: 'src/a.ts' }, [], [], { tool_name: 'Edit', transcript_path: undefined })
   assert.strictEqual(result.status, 0)
