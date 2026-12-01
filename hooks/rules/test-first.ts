@@ -1,7 +1,7 @@
 import { blocks, CODE_FILE, deny, isCodeEdit, readActiveInput, readTranscript, TEST_FILE, TRANSLATION_FOLDER } from '../lib.ts'
 
 const FLOWS = new Set(['craft:craft', 'design:style'])
-const USER_FLOW = /^<command-name>\/(craft:craft|design:style)<\/command-name>/
+const USER_FLOW = /^(<command-message>[^<]*<\/command-message>\n)?<command-name>\/(craft:craft|design:style)<\/command-name>/
 
 const input = readActiveInput()
 const file = input.tool_input.file_path || ''
