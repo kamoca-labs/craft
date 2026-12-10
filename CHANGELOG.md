@@ -2,6 +2,12 @@
 
 Notes reconstructed from repository commits and manifest versions. Historical dates identify version changes in Git, not previously published releases. Versions absent from the recorded history are not invented. Categories without changes are omitted.
 
+## Unreleased
+
+### Changed
+
+- `/craft:plan` asks only at the end. The decisions in the scope are final. Claude takes each open decision with its recommended option and reason, and closes each Goldfish gap with a fact or a recommendation, without rounds of questions. Then it sends one review of the finished plan: the items, the decisions of the user, and the decisions of Claude with their options, high impact and low confidence first. A changed decision reopens the decisions that depend on it, with one more Goldfish pass and a review of what changed. The spec records the origin of each decision.
+
 ## 1.3.1 (2026-12-01)
 
 ### Fixed
