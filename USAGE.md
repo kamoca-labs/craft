@@ -57,7 +57,7 @@ Craft starts only when you call it. For a big request, plan first, then execute:
 /craft:craft orders-pagination-3f2a
 ```
 
-`/craft:plan` asks every open decision in rounds of options, writes the activity, and the `goldfish` subagent (Haiku, fresh context) lists each point where it must guess. Each gap comes back to you as a question, for at most 3 rounds. Claude organizes the request into a linear list. The request does not come in order, so Claude lists the pieces with what each one needs, and the CLI sorts them: every item comes after what it needs. A cycle is rejected with the path. The list is a file you can open and follow, even though git ignores it:
+Put in the scope every decision you already have: Claude never changes them. `/craft:plan` takes each open decision with its recommended option, writes the activity, and the `goldfish` subagent (Haiku, fresh context) lists each point where it must guess. Claude closes each gap with a fact or a recommendation, for at most 3 rounds, and does not stop to ask you. At the end, it shows the finished plan with each decision it took and its options. You answer "ok", or change a decision (`D2B`), and Claude replans what depends on it. Claude organizes the request into a linear list. The request does not come in order, so Claude lists the pieces with what each one needs, and the CLI sorts them: every item comes after what it needs. A cycle is rejected with the path. The list is a file you can open and follow, even though git ignores it:
 
 ```
 .claude/local/activities/orders-pagination-3f2a/index.md

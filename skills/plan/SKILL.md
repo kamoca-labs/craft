@@ -1,14 +1,14 @@
 ---
 name: plan
-description: Turns a large scope into a linear activity with no inferred decision. Claude (the Elephant) asks the user in rounds, writes the activity, and a fresh Haiku subagent (the Goldfish) lists the gaps. Only the user calls it, with /craft:plan.
-argument-hint: "<scope>"
+description: Turns a large scope into a linear activity. Claude finds the facts, takes each decision the request leaves open with its recommended option, answers the gaps of a fresh Haiku subagent (the Goldfish) the same way, and the user reviews the finished plan. Only the user calls it, with /craft:plan.
+argument-hint: "<scope, with every decision you already have>"
 disable-model-invocation: true
 model: sonnet
 ---
 
 # Plan
 
-The user owns every decision. Claude owns every fact. The plan ends when an executor can do each item without a guess. This skill writes no code.
+The user states the scope and reviews the finished plan. Claude does everything between: it finds the facts, takes each open decision with its recommendation, and closes every gap. The plan ends when an executor can do each item without a guess, and the user approved it. This skill writes no code.
 
 Session id: `${CLAUDE_SESSION_ID}`. Activity CLI: `node ${CLAUDE_PLUGIN_ROOT}/scripts/activity.ts <command> --session ${CLAUDE_SESSION_ID}`.
 
@@ -16,19 +16,20 @@ The pattern comes from the Elephant-Goldfish model of Google (`github.com/google
 
 ## Rules
 
-- **Facts are your work.** Find them in the repo, the docs, a tool or the web. Never ask the user a fact that you can find.
-- **Decisions are the user's work.** Scope, behavior, name, priority, trade-off. Never choose one for the user, not even a "safe default".
-- **Do not infer.** A missing, vague or partial answer does not close the question. Ask it again in the next round.
-- **Record a fact with its source.** A fact without a source is an assumption, and an assumption becomes a question.
+- **The words of the user bind.** Each decision in the request, or in a review answer, is final. Never change it, and never replace it with your recommendation.
+- **Facts are your work.** Find them in the repo, the docs, a tool or the web. Never ask the user a fact that you can find. A fact without a source is an assumption: treat it as a decision.
+- **Open decisions are your work until the review.** Scope, behavior, name, priority, trade-off that the request does not fix: compare the valid options and take the recommended one, with its reason. Do not ask the user before the review. The user decides each one in the review.
+- **One stop only.** Between the scope and the review, do not stop to ask. The review is the only question of this skill.
 
 ## Steps
 
-1. **Start.** Tell the user once that the skill sets Sonnet only for this turn, and that a session switch to Sonnet keeps it for the whole interview (in Claude Code, `/model sonnet`). Read `../craft/references/engineer.md` and follow it. Read the memory catalog `.claude/memory/MEMORY.md`. Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/codebase-map.ts`.
-2. **Scope.** Use the argument. Without one, ask the scope in one sentence and stop. The spec is `.claude/local/plans/<slug>.md`. If it exists, continue from its open questions. To create it, read `references/spec-format.md`.
-3. **Facts.** Read what the scope touches (code, `CLAUDE.md`, `docs/`, `.claude/memory/`, config). Do not ask a question that a fact answers.
-4. **Rounds.** List every decision that the scope needs. The frontier is the open decisions whose prerequisites are all decided. Read `references/round.md`, ask the whole frontier in one message, record the answers in the spec, and repeat until the frontier is empty.
+1. **Start.** Read `../craft/references/engineer.md` and follow it. In this skill, its rule on decisions works through the review. Read the memory catalog `.claude/memory/MEMORY.md`. Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/codebase-map.ts`.
+2. **Scope.** Use the argument. Without one, ask the scope in one sentence, ask the user to put in it every decision that they already have, and stop. The spec is `.claude/local/plans/<slug>.md`. If it exists, continue from it. To create it, read `references/spec-format.md`. Record each decision of the request as decided by the user.
+3. **Facts.** Read what the scope touches (code, `CLAUDE.md`, `docs/`, `.claude/memory/`, config). A fact closes a decision: do not deliberate what a fact answers.
+4. **Deliberation.** List every decision that the scope needs. Take them in order of their prerequisites. For each open one, read `references/round.md`, section "Deliberation", and record the options, the recommended one and the reason in the spec. Do not send them to the user.
 5. **Activity.** Read `../craft/references/activity.md`, sections 1 and 2. Write the activity from the spec: each item has `do`, `accept` and `check`. Put the spec path in the goal, so the Goldfish reads it. Before you write, read `../craft/references/ste.md`.
 6. **Goldfish.** Start the `craft:goldfish` subagent. Give it only the path of the activity file. Never give it a summary, the decisions or this conversation: a review with your context is not a Goldfish review.
-7. **Gaps.** Each `GAP` line becomes a question of the next round (step 4). Then update the spec, change the activity with `replan`, and run the Goldfish again.
-8. **Limit.** Stop when the Goldfish replies `NO GAPS`, or after 3 Goldfish rounds. After 3 rounds, show the open gaps, and the user decides each one.
-9. **Close.** Set the spec `status: complete`. Show the activity path and the ordered list of items, and ask the user to approve. After the approval, the next step is `/craft:craft <slug>`.
+7. **Gaps.** Close each `GAP` line yourself. A gap that a fact answers: find the fact and record it with its source. A gap that needs a decision: deliberate it as in step 4. Then update the spec, change the activity with `replan`, and run the Goldfish again.
+8. **Limit.** Stop the loop when the Goldfish replies `NO GAPS`, or after 3 Goldfish rounds. After 3 rounds, deliberate each gap that is still open, and mark it `unresolved gap` for the review.
+9. **Review.** Read `references/round.md`, section "Review", and send the review. Stop and wait.
+10. **Answers.** Record the answers as `round.md` says. If no decision changed, set the spec `status: complete`, and the next step is `/craft:craft <slug>`. If a decision changed: reopen the decisions that depend on it, deliberate them again, change the activity with `replan`, run the Goldfish once, close its gaps as in step 7, and send a review with only what changed. After 2 such reviews, ask each decision that is still contested as an open question, with no recommendation.

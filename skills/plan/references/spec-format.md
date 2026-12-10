@@ -8,7 +8,7 @@ subject: <the subject in one line>
 slug: <slug>
 status: open | complete
 updated: <YYYY-MM-DD>
-rounds: <number of rounds>
+reviews: <number of reviews sent>
 ---
 
 # <subject>
@@ -20,7 +20,12 @@ rounds: <number of rounds>
 - <fact> (source: <path, command or URL>)
 
 ## Decisions
-- **<title>**: <answer>. Decided by the user in round <n>.
+- **<title>**: <answer>. Decided by the user in the request.
+- **<title>**: <option>. Recommended by Claude, pending review. [high impact] [low confidence] [unresolved gap]
+  - Options: A) <option>, B) <option>, C) <option>
+  - Reason: <one line, with its source>
+- **<title>**: <answer>. Recommended by Claude, accepted by the user in the review.
+- **<title>**: <answer>. Changed by the user in review <n>.
 
 ## Open questions
 - **<title>**: <the question and its options>
@@ -29,6 +34,7 @@ rounds: <number of rounds>
 - <item>: <reason from the user>
 ```
 
-- A fact without a source is an assumption. Move it to **Open questions**.
+- A fact without a source is an assumption. Deliberate it as a decision.
+- **Open questions** holds only what a review answer left vague.
 - The slug is short, in English, and comes from the subject (`orders-pagination`).
 - `.claude/local/.gitignore` holds the line `*`. Create it if it does not exist, so git ignores the folder.
