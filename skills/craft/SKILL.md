@@ -22,6 +22,8 @@ Before the first item, do these steps once per call:
 
 The argument names an activity in `.claude/local/activities/<slug>/index.md`, usually written by `/craft:plan`. Read `references/activity.md`, sections 3 to 6, and execute one item at a time. The `activity-gate` hook holds the end of the turn until every item has evidence. The file format is in `references/activity-format.md`. If the activity belongs to another session, run `resume --from <old session>` first.
 
+When two or more items are ready at the same time, read `references/subagents.md`. You coordinate and audit, and `craft:worker` subagents (Sonnet) do the items in parallel.
+
 Without an activity, suggest `/craft:plan <scope>` once, in one sentence: it closes the gaps before the work. If the user goes on without a plan, build a one-item activity with `references/activity.md`, section 2, and execute it.
 
 ## Software items: ATDD

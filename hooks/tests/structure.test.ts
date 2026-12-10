@@ -15,7 +15,7 @@ const MODEL_INVOCABLE = ['audit', 'hook', 'memory']
 const REMOVED = ['atdd', 'grill']
 const ALWAYS_ON = ['challenge', 'change', 'state-of-the-art', 'ste', 'tool', 'verify']
 const SESSION_REFERENCES = ['engineer', 'memory', 'ste']
-const FLOW_REFERENCES = ['acceptance-criteria', 'activity', 'activity-format', 'atdd', 'e2e-container', 'filtered-tests', 'real-world-edges']
+const FLOW_REFERENCES = ['acceptance-criteria', 'activity', 'activity-format', 'atdd', 'e2e-container', 'filtered-tests', 'real-world-edges', 'subagents']
 const CRAFT_REFERENCES = path.join(SKILLS_DIR, 'craft', 'references')
 const DESCRIPTION_LIMIT = 300
 const skills = fs.readdirSync(SKILLS_DIR).sort()
@@ -76,6 +76,15 @@ test('plan runs on Sonnet and its Goldfish on Haiku, with Read only and pending 
   assert.match(goldfish, /^tools: Read$/m)
   assert.match(goldfish, /only the items that are not verified/)
   assert.match(skillText('plan'), /craft:goldfish/)
+})
+
+test('craft starts the worker on Sonnet, and only craft names it', () => {
+  const worker = fs.readFileSync(path.join(ROOT, 'agents', 'worker.md'), 'utf8')
+  assert.match(worker, /^name: worker$/m)
+  assert.match(worker, /^model: sonnet$/m)
+  assert.match(worker, /never commit/)
+  assert.match(skillText('craft'), /craft:worker/)
+  assert.match(fs.readFileSync(path.join(CRAFT_REFERENCES, 'subagents.md'), 'utf8'), /craft:worker/)
 })
 
 test('the user-only commands are hidden from Claude, not from the user', () => {
