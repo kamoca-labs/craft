@@ -14,4 +14,4 @@ An approved change is done only when it is on disk. Do not say that it is in pro
 
 **Why:** on 2026-12-22 the user had to ask for the same organization three times (agents, references, hooks), and then found `craft:worker` fixed on one model. Nine more agents had the same mistake. The user said that it bothers them to keep reminding Claude of this kind of thing.
 
-**How to apply:** follow "A correction is about a class, not a case" in `skills/craft/references/workflow/engineer.md`. Only `code:test:runner` and `craft:goldfish` keep a fixed model: the first decides nothing, and the user decided the second. No skill has one. Tests in `code`, `craft` and `design` deny another one.
+**How to apply:** follow "A correction is about a class, not a case" in `skills/master/references/workflow/engineer.md`. Only `code:test:runner` and `craft:goldfish` keep a fixed model: the first decides nothing, and the user decided the second. No skill has one. Tests in `code`, `craft` and `design` deny another one.

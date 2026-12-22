@@ -2,23 +2,40 @@
 
 ## Contents
 
-- [Build something large](#build-something-large)
+- [Many agents in this session](#many-agents-in-this-session)
+- [A master session for a large activity](#a-master-session-for-a-large-activity)
 - [Continue after a stop](#continue-after-a-stop)
-- [Force agents in parallel](#force-agents-in-parallel)
-- [One subject in one session](#one-subject-in-one-session)
+- [Plan first, then the agents](#plan-first-then-the-agents)
 - [Learn from the past sessions](#learn-from-the-past-sessions)
 - [A correction becomes a hook](#a-correction-becomes-a-hook)
 - [Project memory](#project-memory)
 - [Architecture documentation with arc42](#architecture-documentation-with-arc42)
 - [When a hook is wrong](#when-a-hook-is-wrong)
 
-## Build something large
+## Many agents in this session
 
 ```
-/craft:craft the account area: login, profile and password recovery
+/craft:multiagents export the orders to CSV: endpoint, button and tests
 ```
 
-1. The session becomes the master. It cuts the work into fronts and shows them with their order. You approve once.
+The session orders the task in waves. The items of one wave do not depend on each other, so their agents start in one message:
+
+```
+wave 1   contract of the export                       one agent
+wave 2   tests of the endpoint, tests of the button   two agents together
+wave 3   endpoint, button                             two agents together
+wave 4   audit of each side                           two agents together
+```
+
+It audits each result, closes each item with evidence and starts the next one as soon as it is ready. It opens no other session and does not write the code. If you prefer that it does ("do this one yourself"), it records your words and goes on alone.
+
+## A master session for a large activity
+
+```
+/craft:master the account area: login, profile and password recovery
+```
+
+1. The session becomes the master of this activity. It cuts the work into fronts and shows them with their order. You approve once.
 2. It writes the brief of each front and opens its session. If your environment cannot open sessions, you get the text to paste.
 3. In the front "Login", you approve the mockup. Then the front fixes the contract and starts the testers of the back end and of the front end together, then the coders, then the auditors, then the E2E tester.
 4. `craft:verifier` starts with only the id of the front. It uses the login, compares the screen with the mockup and records one verdict per criterion. A change after the verdict makes it stale.
@@ -37,23 +54,13 @@ Two fronts work at the same time only with their own worktree and their own envi
 
 ## Continue after a stop
 
-The state is on disk. Open a new session and call `/craft:craft` with no argument: it finds the board and continues. For a front, the new session takes it over with the reason.
+The state is on disk. Open a new session and call `/craft:master` with no argument: it finds the board and continues. For a front, the new session takes it over with the reason. For an activity of agents, call `/craft:multiagents <slug>`.
 
-## Force agents in parallel
-
-```
-/craft:craft multiagents export the orders to CSV: endpoint, button and tests
-```
-
-The master stays in this session. It cuts the work so that two or more items are ready together, starts their agents in one message, audits each result and closes the items with evidence. It opens no other session. If you want one session per subject instead, use `/craft:craft master <request>`.
-
-The master does not write the code. If you prefer that it does ("do this one yourself"), it records your words in the activity and goes on alone.
-
-## One subject in one session
+## Plan first, then the agents
 
 ```
 /craft:plan paginate the orders screen: endpoint, screen and tests
-/craft:craft orders-pagination-3f2a
+/craft:multiagents orders-pagination-3f2a
 ```
 
 The plan is a linear list in `.claude/local/activities/<slug>/index.md`, which you can open at any time. One item is `Next`. It closes only with evidence: a command that passes, a capture that Claude looked at, or your words.

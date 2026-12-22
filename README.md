@@ -9,6 +9,7 @@ The central workflow to build things: how the work is cut, who does each part, a
 ## Contents
 
 - [Installation](#installation)
+- [Choose how to work](#choose-how-to-work)
 - [The three levels](#the-three-levels)
 - [Craft and code](#craft-and-code)
 - [Commands](#commands)
@@ -30,7 +31,21 @@ Up to 1.3.1, craft also had the rules of code. They are now in the plugin [`code
 
 The plugin needs Node 22.18 or later. The commands appear in the next session. The update steps are in the [marketplace README](https://github.com/kamoca-labs/marketplace#installation).
 
+## Choose how to work
+
+You name the way, and the command does it:
+
+| You type | What happens |
+|---|---|
+| `/craft:multiagents <task>` | This session orders the task in items that can run in parallel, starts many agents at the same time and checks each result. No other session opens. |
+| `/craft:master <activity>` | This session becomes the master of the activity. It cuts the work in fronts, opens one session for each, and accepts or returns the deliveries. |
+| the request, with no command | A normal session, for a quick fix. The plugin `code` still holds how the code is written. |
+
+In both commands the session never writes the code. In `multiagents`, you can release it ("do this one yourself"): it records your words.
+
 ## The three levels
+
+What `/craft:master` builds:
 
 ```
 master session        sees the whole, cuts the fronts, checks the deliveries, writes no code
@@ -41,17 +56,7 @@ master session        sees the whole, cuts the fronts, checks the deliveries, wr
 
 The state is on disk, in `.claude/local/fronts/`: the board, the brief of each front, the verdicts with their evidence. A session that stops at a limit loses nothing, and another one continues.
 
-### Who receives the work
-
-The session of `/craft:craft` is always the master: it plans, starts the others and checks. It never writes the code.
-
-| You type | The master gives the work to |
-|---|---|
-| `/craft:craft <request>` | agents or fronts. It chooses: one subject goes to agents in this session, more subjects go to fronts |
-| `/craft:craft multiagents <request>` | agents in parallel, always in this session |
-| `/craft:craft master <request>` | fronts, always one session each |
-
-For a quick fix without this, ask for it without `/craft:craft`. To let the master write the code itself, tell it so: it records your words.
+`/craft:multiagents` has no middle level: the session starts the agents. Its state is in `.claude/local/activities/`.
 
 ## Craft and code
 
@@ -62,13 +67,14 @@ For a quick fix without this, ask for it without `/craft:craft`. To let the mast
 | Project memory, retrospective, architecture document, hook from a correction | Mandatory setup: lint, types, coverage |
 | Hooks of role and evidence | Hooks of code, tests and push |
 
-Craft knows the plugins `code`, `design`, `docker` and `git`. [The team map](skills/craft/references/team/team.md) lists every skill and agent of the four, with the kind of work of each one. You ask for the result, and craft takes the names from the map. Without one of the plugins, it says what stays without it. A test compares the map with the plugins that are next to this repo, and fails when a skill or an agent appears, changes its name or goes away.
+Craft knows the plugins `code`, `design`, `docker` and `git`. [The team map](skills/master/references/team/team.md) lists every skill and agent of the four, with the kind of work of each one. You ask for the result, and craft takes the names from the map. Without one of the plugins, it says what stays without it. A test compares the map with the plugins that are next to this repo, and fails when a skill or an agent appears, changes its name or goes away.
 
 ## Commands
 
 | Command | Started by | What it does |
 |---|---|---|
-| `/craft:craft` | you | The entry of the workflow. The session is the master and gives the work to agents or to fronts. The first word, `multiagents` or `master`, forces the way. |
+| `/craft:multiagents` | you | Orders a task in waves of items and starts many agents in parallel, in this session. |
+| `/craft:master` | you | Makes this session the master of one activity, with one session per front. |
 | `/craft:plan` | you | Turns a scope into an activity without gaps. It decides with a recommendation and a reason, a fresh Haiku agent (the Goldfish) looks for what is missing, and you review once at the end. |
 | `/craft:front` | you or Claude | Runs one front of the board. It is the first message of the session of a front. |
 | `/craft:retro` | you or Claude | Reads the sessions of this project on your computer, finds with evidence what worked and what was repeated, and proposes changes. It applies only what you choose. |

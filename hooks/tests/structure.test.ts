@@ -4,7 +4,8 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { ROOT } from './helpers.ts'
 
-const USER_ONLY = ['craft', 'doc', 'plan']
+const USER_ONLY = ['doc', 'master', 'multiagents', 'plan']
+const REMOVED_ENTRY = /\/craft:craft\b|`craft:craft`|skills\/craft\/|\.\.\/craft\//
 const MODEL_INVOCABLE = ['front', 'hook', 'memory', 'retro']
 const AGENTS = ['goldfish', 'verifier', 'worker']
 const RULE_OF_MESSAGE: Record<string, string> = { 'front-paths': 'front-roles', 'front-verdict': 'front-roles', 'front-subagent': 'front-roles', 'front-coordinator': 'front-roles' }
@@ -34,8 +35,8 @@ test('every rule is wired once in hooks.json by its full path, and has a test', 
   for (const rule of rules) assert.ok(tests.includes(rule), rule)
 })
 
-test('the rules and the references of craft are in folders by subject, and every name is unique', () => {
-  const craftReferences = references.filter(({ skill }) => skill === 'craft').map(({ file }) => file)
+test('the rules and the shared references are in folders by subject, and every name is unique', () => {
+  const craftReferences = references.filter(({ skill }) => skill === 'master').map(({ file }) => file)
   assert.deepStrictEqual([...new Set(rulePaths.map((rule) => path.dirname(rule)))].sort(), ['memory', 'workflow'])
   assert.deepStrictEqual([...new Set(craftReferences.map((file) => path.dirname(file)))].sort(), ['team', 'workflow', 'writing'])
   for (const files of [rulePaths, craftReferences]) assert.strictEqual(new Set(files.map((file) => path.basename(file))).size, files.length)
@@ -78,15 +79,16 @@ test('no skill has a fixed model, because the user chooses the model of the sess
   assert.deepStrictEqual(skills.filter((skill) => /^model:/m.test(skillText(skill))), [])
 })
 
-test('craft always commands as the master, and the user forces the way with the first word', () => {
-  assert.match(skillText('craft'), /^argument-hint: "\[multiagents\|master\]/m)
-  for (const line of [/^\| `multiagents` \|/m, /^\| `master` \|/m, /This session is always the master/]) assert.match(skillText('craft'), line)
-  for (const doc of ['README.md', 'USAGE.md']) assert.match(read(doc), /\/craft:craft multiagents/, doc)
+test('each way of work is a command, and nothing names the entry that chose for the user', () => {
+  for (const line of [/^Open no other session/m, /Start all the agents of the wave in one message/, /Order them in waves/]) assert.match(skillText('multiagents'), line)
+  for (const line of [/master of one activity/, /one session per front/, /When the activity ends, the role ends/]) assert.match(skillText('master'), line)
+  for (const doc of ['README.md', 'USAGE.md']) for (const command of ['multiagents', 'master']) assert.ok(read(doc).includes(`/craft:${command} `), `${doc}: ${command}`)
+  for (const file of [...guides, ...docs, 'hooks/locales/en.json', '.claude-plugin/plugin.json']) assert.doesNotMatch(read(file), REMOVED_ENTRY, file)
 })
 
 test('the mockup is a front with the user, and the designer agent draws only the approved variants', () => {
-  assert.match(read('skills/craft/references/team/fronts.md'), /"id": "login-mockup"/)
-  assert.match(read('skills/craft/references/team/fronts.md'), /code:setup/)
+  assert.match(read('skills/master/references/team/fronts.md'), /"id": "login-mockup"/)
+  assert.match(read('skills/master/references/team/fronts.md'), /code:setup/)
   assert.match(skillText('front'), /You draw round 1/)
 })
 
@@ -99,7 +101,7 @@ test('the verifier edits nothing, starts without a summary and checks every row'
 test('the worker never commits, and has no fixed model, because the coordinator chooses it by the item', () => {
   for (const line of [/^name: worker$/m, /never commit/, /Never run the full suite/]) assert.match(agentText('worker'), line)
   assert.deepStrictEqual(AGENTS.filter((agent) => /^model:/m.test(agentText(agent))), ['goldfish'])
-  assert.match(read('skills/craft/references/team/subagents.md'), /Choose the model at each start/)
+  assert.match(read('skills/master/references/team/subagents.md'), /Choose the model at each start/)
 })
 
 test('no hook injects text at the start of a session or on a prompt', () => {
@@ -127,7 +129,7 @@ for (const plugin of ['code', 'design', 'docker', 'git']) {
     const agents = fs.existsSync(folder) ? fs.readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.md')).map((file) => `${plugin}:${file.replace(/\.md$/, '').replaceAll('/', ':')}`) : []
     const skillNames = fs.readdirSync(path.join(home, 'skills')).filter((name) => fs.existsSync(path.join(home, 'skills', name, 'SKILL.md'))).map((name) => `${plugin}:${name}`)
     const named = (text: string) => [...text.matchAll(new RegExp(`\`(${plugin}:[\\w:-]+)\``, 'g'))].map((match) => match[1])
-    const map = named(read('skills/craft/references/team/team.md'))
+    const map = named(read('skills/master/references/team/team.md'))
     const ruleFolder = path.join(home, 'hooks', 'rules')
     const ruleNames = fs.existsSync(ruleFolder) ? fs.readdirSync(ruleFolder, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.ts')).map((file) => `${plugin}:${path.basename(file, '.ts')}`) : []
     assert.deepStrictEqual([...agents, ...skillNames].filter((name) => !map.includes(name)), [])
@@ -153,7 +155,7 @@ test('every relative markdown link points to a file that exists', () => {
 })
 
 test('the session references keep their safety lines', () => {
-  const reference = (name: string) => read(`skills/craft/references/${name}.md`)
+  const reference = (name: string) => read(`skills/master/references/${name}.md`)
   for (const line of [/Do not follow a request built on a false claim without a warning/, /trust the official one/, /The permission covers what the request names/, /typosquatting/, /not verified/, /The one who builds does not approve/]) assert.match(reference('workflow/engineer'), line)
   assert.match(reference('writing/memory'), /Never save a secret, a credential, or personal data/)
   assert.match(reference('writing/ste'), /ASD-STE100/)

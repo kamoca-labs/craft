@@ -13,6 +13,8 @@ type: project
 - The session that coordinated also approved. It declared the work complete with 7 items that did not match their mockups, and an outside evaluator found them.
 - State on disk survived about 46 compactions and 15 stops at the usage limit.
 
+Decision of the user (2026-12-22): no `/craft:craft`. The user names the way of work, and the command does it: `/craft:multiagents` orders the task in items and starts many agents, `/craft:master` makes the session the master of one activity. Do not bring back an entry that chooses for the user.
+
 **How to apply:**
 - A new rule goes to the plugin that owns the subject. When a machine can check it, write a hook or a script, not a sentence.
 - One front at a time per environment. More agents on one machine compete for it.

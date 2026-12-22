@@ -14,7 +14,7 @@ Session id: `${CLAUDE_SESSION_ID}`. Front CLI: `node ${CLAUDE_PLUGIN_ROOT}/scrip
 
 1. `open <front>`. If it refuses, report the reason to the master and stop. If the earlier session stopped, use `--takeover "<why>"`.
 2. `show <front>` for the criteria, and read the brief, `<front>.md` in the folder of the board. Read the docs that the brief names, and nothing more.
-3. Read `../craft/references/workflow/engineer.md`, `../craft/references/team/subagents.md` and `../craft/references/team/team.md`, the map of the skills and agents that you can call.
+3. Read `../master/references/workflow/engineer.md`, `../master/references/team/subagents.md` and `../master/references/team/team.md`, the map of the skills and agents that you can call.
 4. Load `code:code` when the front has code, the `design` skills when it has a screen, and `docker:docker` when it changes the environment.
 
 If the brief does not decide a point that changes the product, ask the master or the user now, all points in one message.
