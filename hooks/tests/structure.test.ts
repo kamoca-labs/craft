@@ -7,7 +7,7 @@ import { ROOT } from './helpers.ts'
 const USER_ONLY = ['craft', 'doc', 'plan']
 const MODEL_INVOCABLE = ['front', 'hook', 'memory', 'retro']
 const AGENTS = ['goldfish', 'verifier', 'worker']
-const RULE_OF_MESSAGE: Record<string, string> = { 'front-paths': 'front-roles', 'front-verdict': 'front-roles', 'front-subagent': 'front-roles' }
+const RULE_OF_MESSAGE: Record<string, string> = { 'front-paths': 'front-roles', 'front-verdict': 'front-roles', 'front-subagent': 'front-roles', 'front-coordinator': 'front-roles' }
 const MOVED_TO_CODE = /\bcraft:(setup|audit|atdd|i18n|verify)\b|codebase-map|references\/(atdd|naming|i18n|filtered-tests|clean-tests)\.md/
 const DESCRIPTION_LIMIT = 300
 
@@ -76,6 +76,12 @@ test('only the gap search of plan uses the Goldfish', () => {
 
 test('no skill has a fixed model, because the user chooses the model of the session', () => {
   assert.deepStrictEqual(skills.filter((skill) => /^model:/m.test(skillText(skill))), [])
+})
+
+test('craft always commands as the master, and the user forces the way with the first word', () => {
+  assert.match(skillText('craft'), /^argument-hint: "\[multiagents\|master\]/m)
+  for (const line of [/^\| `multiagents` \|/m, /^\| `master` \|/m, /This session is always the master/]) assert.match(skillText('craft'), line)
+  for (const doc of ['README.md', 'USAGE.md']) assert.match(read(doc), /\/craft:craft multiagents/, doc)
 })
 
 test('the mockup is a front with the user, and the designer agent draws only the approved variants', () => {

@@ -40,6 +40,14 @@ export function board({ start = true, fronts = [LOGIN, SEARCH] as object[] } = {
   }
   return {
     dir, write, cli, cliIn, start: begin,
+    activity: (session: string, ...args: string[]) =>
+      spawnSync('node', [path.join(ROOT, 'scripts', 'activity.ts'), ...args, '--session', session], { cwd: dir, encoding: 'utf8', env: env(dir) }),
+    planFile: (plan: object) => {
+      const file = path.join(home, 'activity.json')
+      fs.writeFileSync(file, JSON.stringify(plan))
+      return file
+    },
+    stopActivity: (session: string, input = {}) => hook('activity-gate', { hook_event_name: 'Stop', session_id: session, last_assistant_message: 'Done.', ...input }).stdout,
     worktree: (name: string) => {
       git('worktree', 'add', '-q', '-b', name, path.join(home, name))
       return path.join(home, name)

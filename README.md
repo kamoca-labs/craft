@@ -41,7 +41,17 @@ master session        sees the whole, cuts the fronts, checks the deliveries, wr
 
 The state is on disk, in `.claude/local/fronts/`: the board, the brief of each front, the verdicts with their evidence. A session that stops at a limit loses nothing, and another one continues.
 
-A small task does not need this. `/craft:craft` chooses: do it at once, one activity in one session, or fronts.
+### Who receives the work
+
+The session of `/craft:craft` is always the master: it plans, starts the others and checks. It never writes the code.
+
+| You type | The master gives the work to |
+|---|---|
+| `/craft:craft <request>` | agents or fronts. It chooses: one subject goes to agents in this session, more subjects go to fronts |
+| `/craft:craft multiagents <request>` | agents in parallel, always in this session |
+| `/craft:craft master <request>` | fronts, always one session each |
+
+For a quick fix without this, ask for it without `/craft:craft`. To let the master write the code itself, tell it so: it records your words.
 
 ## Craft and code
 
@@ -58,7 +68,7 @@ Craft knows the plugins `code`, `design`, `docker` and `git`. [The team map](ski
 
 | Command | Started by | What it does |
 |---|---|---|
-| `/craft:craft` | you | The entry of the workflow. Chooses the size, and becomes the master when the work needs fronts. |
+| `/craft:craft` | you | The entry of the workflow. The session is the master and gives the work to agents or to fronts. The first word, `multiagents` or `master`, forces the way. |
 | `/craft:plan` | you | Turns a scope into an activity without gaps. It decides with a recommendation and a reason, a fresh Haiku agent (the Goldfish) looks for what is missing, and you review once at the end. |
 | `/craft:front` | you or Claude | Runs one front of the board. It is the first message of the session of a front. |
 | `/craft:retro` | you or Claude | Reads the sessions of this project on your computer, finds with evidence what worked and what was repeated, and proposes changes. It applies only what you choose. |
@@ -80,9 +90,9 @@ No hook injects text at the start of a session or on a prompt. Without a board o
 
 | Hook | When | What it holds |
 |---|---|---|
-| `front-roles` | before `Edit`/`Write` and `Bash` | The master does not edit code. A front edits code only in its paths. Only `craft:verifier` records a verdict. The agents of the workflow do not commit, push, deliver or accept. |
+| `front-roles` | before `Edit`/`Write` and `Bash` | The master does not edit code, with fronts or with an activity. A front edits code only in its paths. Only `craft:verifier` records a verdict. The agents of the workflow do not commit, push, deliver or accept. |
 | `front-gate` | end of the turn | The session of an open front does not end in silence: it shows the criteria that are missing, once per turn. It releases a blocked front, a question to you, and a turn with agents at work. |
-| `activity-gate` | end of the turn | The same for an activity: the next item without evidence. |
+| `activity-gate` | end of the turn | The same for an activity: the next item without evidence. It releases a turn with agents at work. |
 | `memory-outside-project` | before `Edit`/`Write` and `Bash` | Project memory goes to `.claude/memory/`, not to `~/.claude/projects/`. |
 
 The hooks prevent mistakes. They do not stop someone who wants to get around them.

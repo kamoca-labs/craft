@@ -1,6 +1,6 @@
 # Activity: a request as a linear list of verified items
 
-An activity turns a request into numbered items. Each item has an output you can observe. You do one item at a time, from the first line to the last. The `activity-gate` hook (Stop) keeps the turn open while an item has no evidence. The CLI and the session id are in the header of `SKILL.md`. Work that is not code fits too (a guide, a report): use a `review` check or a simple command.
+An activity turns a request into numbered items. Each item has an output you can observe. Agents write the code, in parallel when the items are independent, and you close one item at a time, from the first line to the last. The `activity-gate` hook (Stop) keeps the turn open while an item has no evidence. The CLI and the session id are in the header of `SKILL.md`. Work that is not code fits too (a guide, a report): use a `review` check or a simple command.
 
 ## 1. Decide and organize
 
@@ -34,11 +34,13 @@ Write the plan as JSON (`goal`, `items`) in a temporary file outside the repo, t
 ]}
 ```
 
-## 3. Work one item at a time
+## 3. Close one item at a time
 
-Read `Next`. Only that item accepts `begin`, `done`, `verify`, `approve`. Each command prints one short line.
+Start the agents of every item that is ready, in the same message. Then close the items in the order of the list. Read `Next`: only that item accepts `begin`, `done`, `verify`, `approve`. Each command prints one short line.
 
-1. `begin <id>`, do the item (with the skill `code:code` for a change of behavior), `done <id>`.
+Project setup before `start`: when the project has code and no `.claude/code.json`, do `code:setup` first, because it writes config files that are code.
+
+1. `begin <id>`, audit what its agent did, `done <id>`.
 2. A `command` check: `verify <id>`. The CLI runs it and records the evidence. A failure keeps the item open: fix the cause and run it again.
 3. A `review` check: collect the evidence and `approve <id> --by claude --note "<what you saw>" [--attach f1,f2]`. You approve it yourself. The user can reject it later (see 4).
 4. A `human` check: ask the user, wait, then `approve <id> --by user --quote "<their words>"`. Never approve it yourself.

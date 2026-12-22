@@ -2,6 +2,21 @@
 
 Notes reconstructed from repository commits and manifest versions. Historical dates identify version changes in Git, not previously published releases. Versions absent from the recorded history are not invented. Categories without changes are omitted.
 
+## 3.1.0 (2026-12-22)
+
+### Added
+
+- The first word of `/craft:craft` forces the way: `multiagents` gives the work to agents in parallel in the same session, and `master` opens one session per front.
+- `mode` in the activity CLI: `agents` is the default, and `alone` needs the words of the user, which stay in the history.
+
+### Changed
+
+- The session of `/craft:craft` is always the master, in a small task too. With an active activity, `front-roles` denies it a code edit, and the agents write. An activity from an earlier version keeps its behavior.
+
+### Fixed
+
+- `activity-gate` held the end of the turn while the agents of the activity were still at work.
+
 ## 3.0.0 (2026-12-22)
 
 All the kamoca plugins move to 3.0.0 together. There is no 2.x.

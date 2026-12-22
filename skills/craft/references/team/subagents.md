@@ -1,12 +1,14 @@
 # Agents in parallel
 
-Read this when two or more items are ready at the same time. You are the coordinator: the session of a front, or the session of an activity. The agents do the items. You write the briefs, audit the results, decide and commit.
+Read this before you start an agent. You are the coordinator: the session of a front, or the master with an activity. The agents do the items. You write the briefs, audit the results, decide and commit.
 
 ## 1. Who does what
 
 The team map (`team.md`, in the same folder) names the agent of each kind of work. Take the specialized agent first, and `craft:worker` only when none covers the item. For a read-only search over many files, use a search agent on a small model.
 
-- An item of a few tool calls stays with you. A brief costs more than the work.
+- With an activity, all the code goes to an agent, the shared base and a small fix too. The hook `front-roles` denies it to you. A document or a command of a few tool calls stays with you.
+- In a front, an item of a few tool calls stays with you. A brief costs more than the work.
+- Work that needs the opinion of the user while it happens, such as the look of a screen, stays in the session. With an activity, ask the user to let you write it, and record their words with `mode alone --quote "<their words>"`. Go back to `mode agents` after it.
 - Never do an item that an agent does at the same time.
 - Choose the model at each start, by the item, and take the smallest one that does it well:
   - a small model for a mechanical item with a pattern to copy (a rename, a translation, a config, a search);
@@ -50,7 +52,7 @@ Trust the diff and the run, not the report. Audit only what the agent touched:
 2. Look for a trick that only makes a check pass: an empty element, a disabled lint rule, a weakened test, a cast that hides an error.
 3. A test that was red must have failed for the missing behavior.
 4. Read its decisions. One that changes the product waits for the user.
-5. When something is wrong, send the item back to the same agent with the reason. It has the context. After two returns, change the approach: smaller item, better facts, or do it yourself.
+5. When something is wrong, send the item back to the same agent with the reason. It has the context. After two returns, change the approach: smaller item, better facts, a larger model or, in a front, do it yourself.
 
 ## 5. Runs
 

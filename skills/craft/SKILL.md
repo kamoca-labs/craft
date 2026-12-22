@@ -1,7 +1,7 @@
 ---
 name: craft
-description: The central workflow to build something. A master session plans the whole and opens one session per front, each front orchestrates specialized agents in parallel, and an independent verifier decides what is ready. Only the user calls it, with /craft:craft, for a small task too.
-argument-hint: "<what to build, an activity slug, or empty to continue the board>"
+description: The central workflow to build something. The session is the master, which plans, gives the work to agents in parallel or to one session per front, and checks what comes back. The first word forces the way, multiagents or master. Only the user calls it, with /craft:craft.
+argument-hint: "[multiagents|master] <what to build, an activity slug, or empty to continue the board>"
 disable-model-invocation: true
 ---
 
@@ -21,15 +21,26 @@ Once per call:
 4. Before you write a doc, a brief, a commit or a PR/MR, read `references/writing/ste.md`.
 5. Run `board` of the front CLI. If it has open work, continue it.
 
-## Choose the size
+## Choose the way
+
+This session is always the master: it plans, writes the briefs, checks and talks to the user. It never writes the code, not even in a small task. What changes is who receives the work.
+
+The first word of the request forces the way. It is not a part of the request. Accept it in the language of the user too (`multiagentes`).
+
+| First word | Way |
+|---|---|
+| `multiagents` | Agents, in this session. Never open another session, even when the work is large |
+| `master` | Fronts, one session each, even with one subject |
+| none | You choose, by the table below |
 
 | The request | Way |
 |---|---|
-| A few edits that you can check at once | Do it here, with `code:code` for code. No board, no activity |
-| One subject, up to about 8 items, one session is enough | An activity: `references/workflow/activity.md`, sections 1 to 6. The format is in `references/workflow/activity-format.md`. Items ready at the same time go to agents: `references/team/subagents.md` |
-| Two or more subjects that a person would review apart (login, users, billing), or work for more than one session | Fronts: `references/team/fronts.md`. This session becomes the master |
+| One subject, up to about 8 items. A few edits are an activity of one item | Agents: an activity with `references/workflow/activity.md`, sections 1 to 6, and the format in `references/workflow/activity-format.md`. Give the items to the agents with `references/team/subagents.md` |
+| Two or more subjects that a person would review apart (login, users, billing), or work for more than one session | Fronts: `references/team/fronts.md` |
 
-Say the choice in one line, and go on. The user can change it.
+With `multiagents`, cut the items so that two or more are ready at the same time, and start them in the same message. When the work has no two independent items, say why in one line, and use the agents in series.
+
+Say the way in one line, and go on. The user can change it.
 
 When the scope still has open decisions, `/craft:plan` closes them before the work. Suggest it once.
 
@@ -37,12 +48,14 @@ When the scope still has open decisions, `/craft:plan` closes them before the wo
 
 | Level | Model | Does | Never does |
 |---|---|---|---|
-| **Master** (this session) | the large model of the session | sees the whole, cuts the fronts, writes the briefs, opens the sessions, checks each delivery, talks to the user | code, not even a small fix |
+| **Master** (this session) | the large model of the session | sees the whole, cuts the fronts or the items, writes the briefs, opens the sessions or starts the agents, checks each delivery, talks to the user | code, not even a small fix |
 | **Front** (one session each, skill `craft:front`) | the large model of the session | owns one subject from the contract to the delivery, prepares the shared parts, starts the agents, decides the findings | work outside its paths, its own approval |
 | **Agent** | the smallest that does the item well, chosen at each start | one item from a brief: tests, code, audit, E2E, mockup | a commit, the full suite, another front |
 
-The hooks hold these limits: the master cannot edit code, a front cannot edit outside its paths, only `craft:verifier` records a verdict, and a front ends its turn only when it is delivered, blocked, or waiting for the user.
+With agents and no front, the middle level does not exist: the master does its part, except the code.
+
+The hooks hold these limits: the master cannot edit code, with fronts or with an activity, a front cannot edit outside its paths, only `craft:verifier` records a verdict, and a front ends its turn only when it is delivered, blocked, or waiting for the user.
 
 ## End
 
-When all fronts are accepted, give the user the result of each front with its evidence, what was not verified, and the decisions that wait for them. Then offer `craft:retro` once, to turn what happened into improvements.
+When all fronts are accepted, or every item is verified, give the user each result with its evidence, what was not verified, and the decisions that wait for them. Then offer `craft:retro` once, to turn what happened into improvements.
