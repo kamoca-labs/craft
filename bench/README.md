@@ -2,6 +2,8 @@
 
 This benchmark measures what craft changes in the code that Claude writes. Each cell is a real headless Claude Code session that edits a small seeded repo. The same model runs the same ticket twice: once without craft (`baseline`) and once with craft loaded from this repo (`craft`). The score comes from what the session leaves in the repo.
 
+**Out of date since the split of craft and code.** The code rules (test first, filtered runs, the principles) are now in the plugin `code`, and the arm `craft` loads only craft. A new run would measure the workflow without the code rules. Before the next run, add an arm that loads both plugins, and give each seed a recorded setup. The older results are valid for the version that they name.
+
 ## Tasks
 
 Each task is a ticket against a small TypeScript repo with existing code and tests. The ticket reads like a real one: it states the problem, not the solution. A hidden check runs the produced code after the session. The session never sees the check.

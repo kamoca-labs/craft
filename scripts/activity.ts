@@ -73,6 +73,14 @@ function assertWorkable(activity: Activity, root: string, dir: string, id: strin
   return fail(next ? `${id} is not the next item. The next item is ${next.item.id}. Finish it first.` : `${id} cannot be worked on: there is no next item (the others are blocked or verified).`)
 }
 
+function reactivate(activity: Activity) {
+  if (activity.status === 'active') return
+  activity.status = 'active'
+  delete activity.reason
+  activity.stops = 0
+  activity.noProgress = 0
+}
+
 function print(activity: Activity, dir: string, head = '') {
   save(root, dir, activity)
   process.stdout.write(`${head}${brief(activity, derive(activity, root, dir))}\n`)
@@ -105,6 +113,7 @@ if (command === 'start') {
   const item = findItem(activity, rest[0])
   assertWorkable(activity, root, dir, item.id)
   item.state = command === 'begin' ? 'in_progress' : 'implemented'
+  reactivate(activity)
   print(activity, dir)
 } else if (command === 'verify') {
   const { activity, dir } = open()
@@ -115,6 +124,7 @@ if (command === 'start') {
   const result = runCheck(root, item.check, attempt.abs)
   const evidence = record(dir, activity, item, root, result.outcome, result.body, attempt)
   item.state = 'implemented'
+  reactivate(activity)
   save(root, dir, activity)
   const files = evidence.files?.length ? `, ${evidence.files.length} files` : ''
   process.stdout.write(`${item.id}: ${result.outcome} (${evidence.file}${files})\n${result.outcome === 'pass' ? `${brief(activity, derive(activity, root, dir))}\n` : `${result.body.slice(-500)}\n`}`)
@@ -134,6 +144,7 @@ if (command === 'start') {
   const attempt = prepareAttempt(dir, activity, item)
   const evidence = record(dir, activity, item, root, outcome, `${outcome} by ${by}\n${quote ? `quote: ${quote}\n` : ''}${note ? `note: ${note}\n` : ''}`, attempt, { by, ...(quote ? { quote } : {}), attach })
   item.state = 'implemented'
+  reactivate(activity)
   save(root, dir, activity)
   process.stdout.write(`${item.id}: ${outcome} (${evidence.file}${evidence.files?.length ? `, ${evidence.files.length} files` : ''})\n${brief(activity, derive(activity, root, dir))}\n`)
 } else if (command === 'reopen') {
@@ -148,12 +159,7 @@ if (command === 'start') {
   item.state = 'in_progress'
   delete item.blocked
   logEvent(activity, `reopen ${item.id}`, `${reason} (${who})`)
-  if (activity.status !== 'active') {
-    activity.status = 'active'
-    delete activity.reason
-    activity.stops = 0
-    activity.noProgress = 0
-  }
+  reactivate(activity)
   print(activity, dir)
 } else if (command === 'block') {
   const { activity, dir } = open()
@@ -166,6 +172,7 @@ if (command === 'start') {
   const { activity, dir } = open()
   const item = findItem(activity, rest[0])
   delete item.blocked
+  reactivate(activity)
   logEvent(activity, `unblock ${item.id}`)
   print(activity, dir)
 } else if (command === 'replan') {
@@ -185,12 +192,7 @@ if (command === 'start') {
   activity.items = next
   if (plan.goal) activity.goal = plan.goal
   logEvent(activity, 'replan', flags.reason)
-  if (activity.status !== 'active') {
-    activity.status = 'active'
-    delete activity.reason
-    activity.stops = 0
-    activity.noProgress = 0
-  }
+  reactivate(activity)
   print(activity, dir)
 } else if (command === 'split') {
   const { activity, dir } = open()
