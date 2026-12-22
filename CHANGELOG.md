@@ -2,6 +2,10 @@
 
 Notes reconstructed from repository commits and manifest versions. Historical dates identify version changes in Git, not previously published releases. Versions absent from the recorded history are not invented. Categories without changes are omitted.
 
+## 5.0.0 (2026-12-22)
+
+All the kamoca plugins move to 5.0.0 together, so they share one number again. There is no 4.x. Nothing else changes from 3.2.0.
+
 ## 3.2.0 (2026-12-22)
 
 ### Added
