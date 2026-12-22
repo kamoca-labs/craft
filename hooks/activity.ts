@@ -22,10 +22,12 @@ export type Item = {
 export type Outcome = 'pass' | 'approved' | 'fail' | 'rejected' | 'error'
 export type Evidence = { item: string, outcome: Outcome, signature: string, fingerprint: string, at: string, file: string, files?: string[], by?: string, quote?: string, seal: string }
 export type Reason = 'blocked' | 'awaiting-human' | 'attempt-limit' | 'no-progress' | 'verifier-error'
+export type Mode = 'agents' | 'alone'
 export type Activity = {
   id: string
   goal: string
   session: string
+  mode: Mode
   status: 'active' | 'complete' | 'incomplete'
   reason?: Reason
   stops: number
@@ -290,6 +292,7 @@ export function render(activity: Activity, views: View[]): { index: string, chil
     `activity: ${activity.id}`,
     `goal: ${escape(activity.goal)}`,
     `session: ${activity.session}`,
+    `mode: ${activity.mode}`,
     `status: ${activity.status}`,
     `reason: ${activity.reason || ''}`,
     `stops: ${activity.stops}`,
@@ -401,6 +404,7 @@ export function parse(dir: string, text: string): Activity {
     id: meta.activity || '',
     goal: unescape(meta.goal || ''),
     session: meta.session || '',
+    mode: meta.mode === 'agents' ? 'agents' : 'alone',
     status: (meta.status as Activity['status']) || 'active',
     reason: (meta.reason as Reason) || undefined,
     stops: Number(meta.stops || 0),

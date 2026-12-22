@@ -8,7 +8,8 @@ import {
 const USAGE = `usage: node scripts/activity.ts <command> [arguments] --session <id>
   start --plan <file> [--goal <text>] [--max-stops N] [--max-total N]   create the activity from a plan (json: goal, items)
   status | show                                                          the short state | the whole markdown (both rewrite the derived parts)
-  begin|done <id>                                                        mark the next item in progress or implemented
+  mode agents | mode alone --quote <words of the user>                   who writes the code: the agents (the default), or this session
+  begin|done <id>                                              mark the next item in progress or implemented
   verify <id>                                                            run the check of the next item and record the evidence
   approve <id> --by user --quote <words> | --by claude|evaluator:<name> --note <what you saw> [--attach f1,f2] [--verdict fail]
   reopen <id> --reason <why> [--by user --quote <words>]               reject a verified item: it comes back as the next item
@@ -94,7 +95,7 @@ if (command === 'start') {
   const goal = (flags.goal || plan.goal || '').trim()
   if (!goal) fail('the plan needs a goal')
   const activity: Activity = {
-    id: makeId(goal), goal, session, status: 'active', stops: 0, maxStops: Number(flags['max-stops'] || DEFAULT_MAX_STOPS), total: 0, maxTotal: Number(flags['max-total'] || DEFAULT_MAX_TOTAL),
+    id: makeId(goal), goal, session, mode: 'agents', status: 'active', stops: 0, maxStops: Number(flags['max-stops'] || DEFAULT_MAX_STOPS), total: 0, maxTotal: Number(flags['max-total'] || DEFAULT_MAX_TOTAL),
     noProgress: 0, evidenceSeen: 0, resumes: 0, lastSignature: '', items: prepare(plan.items || []), evidence: [], history: [], links: {}, notes: '',
   }
   logEvent(activity, 'start')
@@ -108,6 +109,15 @@ if (command === 'start') {
   const { activity, dir } = open()
   save(root, dir, activity)
   process.stdout.write(fs.readFileSync(path.join(dir, 'index.md'), 'utf8'))
+} else if (command === 'mode') {
+  const { activity, dir } = open()
+  const [mode] = rest
+  const quote = (flags.quote || '').replace(/\s+/g, ' ').trim()
+  if (mode !== 'agents' && mode !== 'alone') fail('the mode is agents or alone')
+  if (mode === 'alone' && (!quote || quote === 'true')) fail('mode alone needs --quote "<the words of the user>". Only the user lets this session write the code.')
+  activity.mode = mode
+  logEvent(activity, `mode ${mode}`, quote && `user: "${quote}"`)
+  print(activity, dir)
 } else if (command === 'begin' || command === 'done') {
   const { activity, dir } = open()
   const item = findItem(activity, rest[0])

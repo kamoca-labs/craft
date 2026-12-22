@@ -4,6 +4,7 @@
 
 - [Build something large](#build-something-large)
 - [Continue after a stop](#continue-after-a-stop)
+- [Force agents in parallel](#force-agents-in-parallel)
 - [One subject in one session](#one-subject-in-one-session)
 - [Learn from the past sessions](#learn-from-the-past-sessions)
 - [A correction becomes a hook](#a-correction-becomes-a-hook)
@@ -37,6 +38,16 @@ Two fronts work at the same time only with their own worktree and their own envi
 ## Continue after a stop
 
 The state is on disk. Open a new session and call `/craft:craft` with no argument: it finds the board and continues. For a front, the new session takes it over with the reason.
+
+## Force agents in parallel
+
+```
+/craft:craft multiagents export the orders to CSV: endpoint, button and tests
+```
+
+The master stays in this session. It cuts the work so that two or more items are ready together, starts their agents in one message, audits each result and closes the items with evidence. It opens no other session. If you want one session per subject instead, use `/craft:craft master <request>`.
+
+The master does not write the code. If you prefer that it does ("do this one yourself"), it records your words in the activity and goes on alone.
 
 ## One subject in one session
 
@@ -94,6 +105,7 @@ Claude collects the facts from the repo and asks only what the repo cannot show,
 | It denied | What Claude does |
 |---|---|
 | A code edit in the master session | Gives the change to the front that owns the file. If the work is over, accepts the fronts: the board with all fronts accepted holds nothing. |
+| A code edit in the session of an activity | Gives the change to an agent, or records your words when you ask it to write alone. |
 | A file outside the paths of the front | Asks the master to widen the paths, or gives the change to the owner. |
 | A delivery, because a file outside the front changed | Reverts it, or asks the master to widen. |
 | The same thing again, with no reason | A false positive. Reproduces it in a test of `hooks/tests/`, and then fixes the rule. |
