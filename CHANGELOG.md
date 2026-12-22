@@ -2,6 +2,21 @@
 
 Notes reconstructed from repository commits and manifest versions. Historical dates identify version changes in Git, not previously published releases. Versions absent from the recorded history are not invented. Categories without changes are omitted.
 
+## 3.2.0 (2026-12-22)
+
+### Added
+
+- `/craft:multiagents`: orders a task in waves of items that can run in parallel, and starts many agents at the same time in this session.
+- `/craft:master`: makes this session the master of one activity, with one session per front.
+
+### Removed
+
+- **Breaking**: `/craft:craft`, with its words `multiagents` and `master`. The user names the way of work, and no entry chooses it. Use one of the two commands above. A board or an activity that is open continues with them.
+
+### Changed
+
+- The shared references are in `skills/master/references/`.
+
 ## 3.1.0 (2026-12-22)
 
 ### Added

@@ -41,7 +41,7 @@ Show also what to delete. Then wait for the choice of the user.
 
 Only what the user chose. In the repo of the plugin, use a branch, test first, and update its docs. If the source of the plugin is not on this computer, save the proposal in the project and say so.
 
-Save each confirmed lesson as the memory rules say (`../craft/references/writing/memory.md`), with the number that proves it, so the next retrospective can compare.
+Save each confirmed lesson as the memory rules say (`../master/references/writing/memory.md`), with the number that proves it, so the next retrospective can compare.
 
 ## Privacy
 
