@@ -4,7 +4,7 @@ description: Activity flow (craft 0.18.0) replaces META, TaskCreate and /craft:t
 type: project
 ---
 
-The request of the user became an activity: a linear markdown list in `.claude/local/activities/<slug>/index.md`, built by `craft:craft` (`skills/craft/references/activity.md`), held by the `activity-gate` Stop hook.
+The request of the user became an activity: a linear markdown list in `.claude/local/activities/<slug>/index.md`, built by `craft:craft` (`skills/craft/references/workflow/activity.md`), held by the `activity-gate` Stop hook.
 
 **Why:** the META task and `TaskCreate` caused compatibility problems. The user wants a plain `.md` they can follow, ignored by git, one line at a time, with a parent file and child files for a very complex request.
 
