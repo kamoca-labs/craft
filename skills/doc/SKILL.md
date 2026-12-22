@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 The result is one file, `ARCHITECTURE.md`, in the [arc42](https://arc42.org) structure (12 sections). Claude owns every fact. The user owns every decision. The skill ends when no section is open. It changes no code.
 
-Read [the writing rules](../craft/references/ste.md) before you write the file.
+Read [the writing rules](../craft/references/writing/ste.md) before you write the file.
 
 ## Rules
 

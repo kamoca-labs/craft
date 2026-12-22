@@ -2,10 +2,30 @@
 
 Notes reconstructed from repository commits and manifest versions. Historical dates identify version changes in Git, not previously published releases. Versions absent from the recorded history are not invented. Categories without changes are omitted.
 
-## Unreleased
+## 3.0.0 (2026-12-22)
+
+All the kamoca plugins move to 3.0.0 together. There is no 2.x.
+
+### Added
+
+- Fronts: `/craft:craft` makes the session a master that cuts the work, and each front runs in its own session with the new skill `craft:front`. `scripts/front.ts` keeps the board on disk, and refuses two fronts in one checkout, on one path or on one resource.
+- `craft:verifier`: an independent agent that tries to prove each criterion false. A front is delivered only with its passing verdict on the current files.
+- Hooks `front-roles` and `front-gate`: the master writes no code, a front stays in its paths, only the verifier records a verdict, and an open front does not end in silence.
+- The team map (`references/team/team.md`): every skill and agent of `code`, `design`, `docker` and `git`, and which one does each kind of work. A test keeps it equal to the plugins.
+- `craft:retro` and `scripts/retro.ts`: a retrospective of the sessions on this computer, with numbers.
+
+### Removed
+
+- **Breaking**: the principles, ATDD, the test and E2E references, `/craft:setup`, `/craft:audit`, `scripts/codebase-map.ts` and the code hooks moved to the plugin `code` (`/code:code`, `/code:setup`, `/code:audit`). Install both to keep what craft did before.
+
+### Fixed
+
+- An activity that stopped as `incomplete` stayed incomplete after its last item was verified or approved. New work on it makes it active again.
 
 ### Changed
 
+- The rules, their tests and the references of `craft` are in folders by subject.
+- The coordinator chooses the model of each agent by the item. `craft:worker` has no fixed model, and `/craft:plan` runs on the model of the session.
 - `/craft:plan` asks only at the end. The decisions in the scope are final. Claude takes each open decision with its recommended option and reason, and closes each Goldfish gap with a fact or a recommendation, without rounds of questions. Then it sends one review of the finished plan: the items, the decisions of the user, and the decisions of Claude with their options, high impact and low confidence first. A changed decision reopens the decisions that depend on it, with one more Goldfish pass and a review of what changed. The spec records the origin of each decision.
 
 ## 1.3.1 (2026-12-01)

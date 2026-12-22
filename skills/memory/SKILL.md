@@ -6,4 +6,4 @@ argument-hint: "[what to remember or forget]"
 
 # Project memory
 
-Read [the memory rules](../craft/references/memory.md) and follow them. Then remember or forget what the argument or the request of the user says.
+Read [the memory rules](../craft/references/writing/memory.md) and follow them. Then remember or forget what the argument or the request of the user says.
