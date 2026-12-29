@@ -4,7 +4,7 @@ Read this before you start an agent. You are the coordinator: the session of a f
 
 ## 1. Who does what
 
-The team map (`team.md`, in the same folder) names the agent of each kind of work. Take the specialized agent first, and `craft:worker` only when none covers the item. For a read-only search over many files, use a search agent on a small model.
+The team map (`team.md`, in the same folder) names the agent of each kind of work. Take the specialized agent first, and `craft:worker` only when none covers the item. For a question about a large file, a log or many files, use `craft:reader`: it runs on a small model and answers with the lines. Read by yourself what you will edit or judge, and check the lines that a decision depends on.
 
 - With an activity, all the code goes to an agent, the shared base and a small fix too. The hook `front-roles` denies it to you. A document or a command of a few tool calls stays with you.
 - In a front, an item of a few tool calls stays with you. A brief costs more than the work.

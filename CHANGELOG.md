@@ -2,6 +2,13 @@
 
 Notes reconstructed from repository commits and manifest versions. Historical dates identify version changes in Git, not previously published releases. Versions absent from the recorded history are not invented. Categories without changes are omitted.
 
+## Unreleased
+
+### Added
+
+- Agent `craft:reader` (Haiku): reads a large file, a log or many files, and answers a question with the lines, so the session does not carry the text.
+- Hook `large-read`: the first whole read of a text file above 16 KB stops once and offers the reader or a part of the file. The same call again passes. In a month of real sessions these reads were about 1% of what is read again from the cache, so the gain is small.
+
 ## 5.1.0 (2026-12-29)
 
 ### Added

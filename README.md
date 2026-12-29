@@ -88,11 +88,12 @@ Craft knows the plugins `code`, `design`, `docker` and `git`. [The team map](ski
 |---|---|---|
 | `craft:verifier` | the model of the session, named in the call | Tries to prove each criterion false on the running result. Edits nothing. |
 | `craft:worker` | chosen for each item by who starts it | One item that no specialized agent covers. |
+| `craft:reader` | Haiku | Reads a large file, a log or many files, and answers a question with the lines. It decides nothing. |
 | `craft:goldfish` | Haiku | The gap search of `/craft:plan`, and only that. |
 
 ## Hooks
 
-No hook injects text at the start of a session or on a prompt. Without a board or an activity, they allow everything, except `agent-model`, which holds in every session.
+No hook injects text at the start of a session or on a prompt. Without a board or an activity, they allow everything, except `agent-model` and `large-read`, which hold in every session.
 
 | Hook | When | What it holds |
 |---|---|---|
@@ -100,6 +101,7 @@ No hook injects text at the start of a session or on a prompt. Without a board o
 | `front-gate` | end of the turn | The session of an open front does not end in silence: it shows the criteria that are missing, once per turn. It releases a blocked front, a question to you, and a turn with agents at work. |
 | `activity-gate` | end of the turn | The same for an activity: the next item without evidence. It releases a turn with agents at work. |
 | `agent-model` | before an agent starts | The call names the model. Without it, the agent runs on the model of the session, the most expensive one. It covers the agents of `craft`, `code` and `design` and the general ones of Claude Code, except those with a fixed model. |
+| `large-read` | before `Read` | The first whole read of a text file above 16 KB stops once, and offers `craft:reader` or a part of the file. The same call again passes. It never stops an agent, an instruction file or an image. |
 | `memory-outside-project` | before `Edit`/`Write` and `Bash` | Project memory goes to `.claude/memory/`, not to `~/.claude/projects/`. |
 
 The hooks prevent mistakes. They do not stop someone who wants to get around them.
