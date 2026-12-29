@@ -104,6 +104,10 @@ test('the worker never commits, and has no fixed model, because the coordinator 
   assert.match(read('skills/master/references/team/subagents.md'), /Choose the model at each start/)
 })
 
+test('the worker has only the tools of its work', () => {
+  assert.match(agentText('worker'), /^tools: Read, Edit, Write, Bash, Monitor, TaskStop$/m)
+})
+
 test('no hook injects text at the start of a session or on a prompt', () => {
   assert.deepStrictEqual(Object.keys(JSON.parse(hooksJson).hooks).filter((event) => ['SessionStart', 'UserPromptSubmit'].includes(event)), [])
 })
