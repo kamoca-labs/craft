@@ -86,19 +86,20 @@ Craft knows the plugins `code`, `design`, `docker` and `git`. [The team map](ski
 
 | Agent | Model | Work |
 |---|---|---|
-| `craft:verifier` | the model of the session | Tries to prove each criterion false on the running result. Edits nothing. |
+| `craft:verifier` | the model of the session, named in the call | Tries to prove each criterion false on the running result. Edits nothing. |
 | `craft:worker` | chosen for each item by who starts it | One item that no specialized agent covers. |
 | `craft:goldfish` | Haiku | The gap search of `/craft:plan`, and only that. |
 
 ## Hooks
 
-No hook injects text at the start of a session or on a prompt. Without a board or an activity, they allow everything.
+No hook injects text at the start of a session or on a prompt. Without a board or an activity, they allow everything, except `agent-model`, which holds in every session.
 
 | Hook | When | What it holds |
 |---|---|---|
 | `front-roles` | before `Edit`/`Write` and `Bash` | The master does not edit code, with fronts or with an activity. A front edits code only in its paths. Only `craft:verifier` records a verdict. The agents of the workflow do not commit, push, deliver or accept. |
 | `front-gate` | end of the turn | The session of an open front does not end in silence: it shows the criteria that are missing, once per turn. It releases a blocked front, a question to you, and a turn with agents at work. |
 | `activity-gate` | end of the turn | The same for an activity: the next item without evidence. It releases a turn with agents at work. |
+| `agent-model` | before an agent starts | The call names the model. Without it, the agent runs on the model of the session, the most expensive one. It covers the agents of `craft`, `code` and `design` and the general ones of Claude Code, except those with a fixed model. |
 | `memory-outside-project` | before `Edit`/`Write` and `Bash` | Project memory goes to `.claude/memory/`, not to `~/.claude/projects/`. |
 
 The hooks prevent mistakes. They do not stop someone who wants to get around them.

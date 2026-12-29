@@ -95,13 +95,17 @@ test('the mockup is a front with the user, and the designer agent draws only the
 test('the verifier edits nothing, starts without a summary and checks every row', () => {
   assert.deepStrictEqual(namesIn('agents', '.md'), AGENTS)
   for (const line of [/^name: verifier$/m, /^disallowedTools: Edit, Write, MultiEdit, NotebookEdit, Agent$/m, /Never a sample/, /What you could not check is a `--fail`/]) assert.match(agentText('verifier'), line)
-  assert.match(skillText('front'), /Start `craft:verifier` with only the id of the front/)
+  assert.match(skillText('front'), /Start `craft:verifier` with only the id of the front, on the model of the session, named in the call/)
 })
 
 test('the worker never commits, and has no fixed model, because the coordinator chooses it by the item', () => {
   for (const line of [/^name: worker$/m, /never commit/, /Never run the full suite/]) assert.match(agentText('worker'), line)
   assert.deepStrictEqual(AGENTS.filter((agent) => /^model:/m.test(agentText(agent))), ['goldfish'])
   assert.match(read('skills/master/references/team/subagents.md'), /Choose the model at each start/)
+})
+
+test('the worker has only the tools of its work', () => {
+  assert.match(agentText('worker'), /^tools: Read, Edit, Write, Bash, Monitor, TaskStop$/m)
 })
 
 test('no hook injects text at the start of a session or on a prompt', () => {

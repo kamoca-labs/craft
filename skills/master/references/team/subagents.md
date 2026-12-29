@@ -14,7 +14,7 @@ The team map (`team.md`, in the same folder) names the agent of each kind of wor
   - a small model for a mechanical item with a pattern to copy (a rename, a translation, a config, a search);
   - a middle model for a normal item with a clear contract and a check that proves it. Most items are here;
   - the model of the session for an item with a hard decision, security, concurrency or data that can be lost.
-- Say the model in the call. The agents have no model of their own, and without a choice they run on the model of the session, the most expensive way to do a simple item. Only an agent that decides nothing, such as `code:test:runner`, has a fixed small one.
+- Say the model in the call, also when it is the model of the session. The agents have no model of their own, and the hook `agent-model` denies a call without one. Only an agent that decides nothing, such as `code:test:runner`, has a fixed small one.
 - An item that came back wrong because it was too hard goes to a larger model, with what failed in the brief. Do not repeat it on the same model.
 
 ## 2. Series and parallel

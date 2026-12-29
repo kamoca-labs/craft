@@ -2,6 +2,16 @@
 
 Notes reconstructed from repository commits and manifest versions. Historical dates identify version changes in Git, not previously published releases. Versions absent from the recorded history are not invented. Categories without changes are omitted.
 
+## 5.1.0 (2026-12-29)
+
+### Added
+
+- Hook `agent-model`: an agent does not start without a model in the call. It holds in every session, with or without an activity. In the first week without a fixed model, 9 of 10 agents ran on the largest one, because no call chose.
+
+### Changed
+
+- `craft:worker` has only the tools that it uses: `Read`, `Edit`, `Write`, `Bash`, `Monitor` and `TaskStop`. It opens with less context.
+
 ## 5.0.0 (2026-12-22)
 
 All the kamoca plugins move to 5.0.0 together, so they share one number again. There is no 4.x. Nothing else changes from 3.2.0.
