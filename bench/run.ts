@@ -10,14 +10,16 @@ const CRAFT_ROOT = path.resolve(BENCH, '..')
 const CELL_TIMEOUT_MS = 15 * 60_000
 const CHECK_TIMEOUT_MS = 30_000
 const TEST_PATH = /(^|\/)(tests?|__tests__|spec)\/|\.(test|spec)\.[a-z]+$/
-const MODELS: Record<string, string> = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5' }
+const MODELS: Record<string, string> = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-6', opus: 'claude-opus-5-6' }
+const CODE_ROOT = path.resolve(CRAFT_ROOT, '..', 'code')
+const CODE_SETUP = { '.claude/code.json': `${JSON.stringify({ setup: 'done', date: '2026-01-01', checks: { lint: { none: 'the seed has no lint' }, coverage: { none: 'the seed has no coverage' }, advisories: { none: 'the seed has no dependency' } } }, null, 2)}\n` }
 const UNATTENDED = 'You work unattended: nobody can answer a question or approve a plan. Make the decisions yourself, finish the change in this repo, and stop.'
 const ALLOWED_TOOLS = 'Read,Edit,Write,Glob,Grep,Skill,TaskCreate,TaskUpdate,TaskList,Bash(node --test:*),Bash(npm test:*),Bash(git diff:*),Bash(git status:*),Bash(git rm:*)'
 const WEB_TOOLS = ',WebSearch,WebFetch'
 const SOURCE_PATH = /\.(ts|tsx|js|jsx|mjs|cjs|vue|css)$/
 const FAILED_RUN = /\b[1-9]\d* (failed|failing)\b|^(#|\u2139) fail [1-9]|^not ok \d+|^\u2716 /m
 let allowedTools = ALLOWED_TOOLS
-const USAGE_LIMIT = /hit your .*limit|usage limit|rate limit/i
+const USAGE_LIMIT = /hit your .*limit|usage limit|rate limit|failed to authenticate|not logged in/i
 let stopped = ''
 function latestPlugin(name: string): string {
   const base = path.join(os.homedir(), '.claude', 'plugins', 'cache', name, name)
@@ -32,6 +34,7 @@ function required(name: string): string {
 const ARMS: Record<string, () => string[]> = {
   baseline: () => [],
   craft: () => ['--plugin-dir', process.env.CRAFT_PLUGIN_DIR || CRAFT_ROOT],
+  'craft-code': () => ['--plugin-dir', process.env.CRAFT_PLUGIN_DIR || CRAFT_ROOT, '--plugin-dir', process.env.CODE_PLUGIN_DIR || CODE_ROOT],
   'craft-head': () => ['--plugin-dir', required('CRAFT_HEAD_DIR')],
   'craft-lean': () => ['--plugin-dir', required('CRAFT_LEAN_DIR')],
   ponytail: () => {
@@ -67,9 +70,12 @@ function git(dir: string, ...args: string[]): string {
   return execFileSync('git', ['-c', 'user.name=bench', '-c', 'user.email=bench@example.com', ...args], { cwd: dir, encoding: 'utf8' })
 }
 
-function seedWorkspace(task: Task, overlay: Task['seed'] = {}): string {
+const armName = (arm: string) => arm.split('@')[0]
+const armModel = (cell: Cell) => cell.arm.split('@')[1] ?? cell.model
+
+function seedWorkspace(task: Task, overlay: Task['seed'] = {}, setup: Task['seed'] = {}): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `craft-bench-${task.id}-`))
-  writeFiles(dir, task.seed)
+  writeFiles(dir, { ...task.seed, ...setup })
   git(dir, 'init', '-q')
   git(dir, 'add', '-A')
   git(dir, 'commit', '-q', '-m', 'seed')
@@ -99,8 +105,8 @@ function diffLines(dir: string) {
 }
 
 function runClaude(cell: Cell, task: Task, dir: string, logDir: string): Promise<Record<string, any>> {
-  const args = ['-p', `${task.prompt}\n\n${UNATTENDED}`, '--output-format', 'stream-json', '--verbose', '--model', MODELS[cell.model] ?? cell.model,
-    '--setting-sources', 'project,local', '--strict-mcp-config', '--permission-mode', 'acceptEdits', '--allowedTools', allowedTools, ...ARMS[cell.arm]()]
+  const args = ['-p', `${task.prompt}\n\n${UNATTENDED}`, '--output-format', 'stream-json', '--verbose', '--model', MODELS[armModel(cell)] ?? armModel(cell),
+    '--setting-sources', 'project,local', '--strict-mcp-config', '--permission-mode', 'acceptEdits', '--allowedTools', allowedTools, ...ARMS[armName(cell.arm)]()]
   const env = { ...process.env, CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1', CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1', HOOK_CASES_LOG: path.join(logDir, 'hook-cases.jsonl') }
   return new Promise((resolve) => {
     const child = spawn('claude', args, { cwd: dir, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
@@ -147,7 +153,7 @@ async function runCell(cell: Cell, task: Task, stampDir: string): Promise<Result
   if (stopped) return { ...cell, passed: false, failures: [], srcAdded: 0, srcDeleted: 0, testAdded: 0, costUsd: 0, outputTokens: 0, durationMs: 0, turns: 0, tools: [], testFirst: false, redRun: false, error: `not run: ${stopped}` }
   const logDir = path.join(stampDir, cell.task, `${cell.arm}-${cell.run}`)
   fs.mkdirSync(logDir, { recursive: true })
-  const dir = seedWorkspace(task)
+  const dir = seedWorkspace(task, {}, armName(cell.arm) === 'craft-code' ? CODE_SETUP : {})
   const output = await runClaude(cell, task, dir, logDir)
   if (output.is_error && USAGE_LIMIT.test(String(output.result))) {
     stopped = String(output.result).slice(0, 120)
@@ -216,11 +222,11 @@ function totalsTable(results: Result[], arms: string[]): string[] {
       redRun: cells.filter((cell) => cell.redRun).length,
     }
   })
-  const base = totals.find((total) => total.arm === 'baseline')
+  const base = totals.find((total) => armName(total.arm) === 'baseline')
   const lines = ['| arm | hidden checks passed | source lines changed | wrote a test | test before code | red run | output tokens | cost (USD) | time | median turns |',
     '|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|']
   for (const total of totals) {
-    const versus = (value: number, key: 'src' | 'tokens' | 'cost' | 'time') => (base && total.arm !== 'baseline' ? ` (${percent(value, base[key])})` : '')
+    const versus = (value: number, key: 'src' | 'tokens' | 'cost' | 'time') => (base && total !== base ? ` (${percent(value, base[key])})` : '')
     lines.push(`| ${total.arm} | ${total.passed}/${total.cells} | ${total.src}${versus(total.src, 'src')} | ${total.wroteTest}/${total.cells} | ${total.testFirst}/${total.cells} | ${total.redRun}/${total.cells} | ${total.tokens}${versus(total.tokens, 'tokens')} | ${total.cost.toFixed(2)}${versus(total.cost, 'cost')} | ${Math.round(total.time / 1000)}s${versus(total.time, 'time')} | ${total.turns} |`)
   }
   return lines
@@ -307,6 +313,8 @@ const { values } = parseArgs({
   },
 })
 
+const unknownArms = values.arms!.split(',').filter((arm) => !ARMS[armName(arm)])
+if (unknownArms.length) throw new Error(`unknown arm: ${unknownArms.join(', ')}`)
 if (values.web) allowedTools += WEB_TOOLS
 const allTasks = await loadTasks()
 const tasks = values.task ? allTasks.filter((task) => values.task!.split(',').includes(task.id)) : allTasks
