@@ -9,6 +9,10 @@ Notes reconstructed from repository commits and manifest versions. Historical da
 - Agent `craft:reader` (Haiku): reads a large file, a log or many files, and answers a question with the lines, so the session does not carry the text.
 - Hook `large-read`: the first whole read of a text file above 16 KB stops once and offers the reader or a part of the file. The same call again passes. In a month of real sessions these reads were about 1% of what is read again from the cache, so the gain is small.
 
+### Changed
+
+- Small code with a test that proves it goes to the small model. The middle one takes the normal item, and the session manages and reviews. In one run of the 19 tasks of the benchmark, Haiku and Sonnet passed all the hidden checks, and Haiku cost about a tenth. The tasks are small and clear, so this says nothing about large work.
+
 ## 5.1.0 (2026-12-29)
 
 ### Added

@@ -11,9 +11,10 @@ The team map (`team.md`, in the same folder) names the agent of each kind of wor
 - Work that needs the opinion of the user while it happens, such as the look of a screen, stays in the session. With an activity, ask the user to let you write it, and record their words with `mode alone --quote "<their words>"`. Go back to `mode agents` after it.
 - Never do an item that an agent does at the same time.
 - Choose the model at each start, by the item, and take the smallest one that does it well:
-  - a small model for a mechanical item with a pattern to copy (a rename, a translation, a config, a search);
-  - a middle model for a normal item with a clear contract and a check that proves it. Most items are here;
-  - the model of the session for an item with a hard decision, security, concurrency or data that can be lost.
+  - a small model for a mechanical item (a rename, a translation, a config, a search), and for small code with a test that proves it: one behavior, a few files, a clear request;
+  - a middle model for a normal item: more than one part, or a contract to respect between them;
+  - the model of the session for an item with a hard decision, security, concurrency, money or data that can be lost.
+- The session always reviews the diff of the item, also when its tests are green. The smaller the model, the more the review looks for code that must not exist.
 - Say the model in the call, also when it is the model of the session. The agents have no model of their own, and the hook `agent-model` denies a call without one. Only an agent that decides nothing, such as `code:test:runner`, has a fixed small one.
 - An item that came back wrong because it was too hard goes to a larger model, with what failed in the brief. Do not repeat it on the same model.
 

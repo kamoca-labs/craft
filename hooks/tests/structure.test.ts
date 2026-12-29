@@ -104,6 +104,11 @@ test('the worker never commits, and has no fixed model, because the coordinator 
   assert.match(read('skills/master/references/team/subagents.md'), /Choose the model at each start/)
 })
 
+test('small code with a test goes to the small model, in the rule and in the message of the hook', () => {
+  assert.match(read('skills/master/references/team/subagents.md'), /a small model[^\n]*small code with a test that proves it/)
+  assert.match(read('hooks/locales/en.json'), /\(haiku\)[^\n]*small code with a test that proves it/)
+})
+
 test('the reader only reads, on a small model, and gives the place of each fact', () => {
   for (const line of [/^model: haiku$/m, /^tools: Read, Bash$/m, /the file and the line/, /NOT FOUND/, /You do not judge/]) assert.match(agentText('reader'), line)
   assert.match(read('skills/master/references/team/subagents.md'), /`craft:reader`/)
