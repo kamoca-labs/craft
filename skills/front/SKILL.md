@@ -50,7 +50,7 @@ After all the parts are in place, and with no other agent at work, start `code:t
 
 ## 6. Verdict
 
-Start `craft:verifier` with only the id of the front. No summary, no opinion, no hint of what to look at. It records one verdict per criterion. A failed criterion goes back to the agent that owns the file, and then a new verifier runs. After three rounds on the same criterion, stop and tell the master what does not converge.
+Start `craft:verifier` with only the id of the front, on the model of the session, named in the call. No summary, no opinion, no hint of what to look at. It records one verdict per criterion. A failed criterion goes back to the agent that owns the file, and then a new verifier runs. After three rounds on the same criterion, stop and tell the master what does not converge.
 
 A change in the files after the verdict makes it stale. So do everything else before: refactor, checks, text.
 

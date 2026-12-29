@@ -95,7 +95,7 @@ test('the mockup is a front with the user, and the designer agent draws only the
 test('the verifier edits nothing, starts without a summary and checks every row', () => {
   assert.deepStrictEqual(namesIn('agents', '.md'), AGENTS)
   for (const line of [/^name: verifier$/m, /^disallowedTools: Edit, Write, MultiEdit, NotebookEdit, Agent$/m, /Never a sample/, /What you could not check is a `--fail`/]) assert.match(agentText('verifier'), line)
-  assert.match(skillText('front'), /Start `craft:verifier` with only the id of the front/)
+  assert.match(skillText('front'), /Start `craft:verifier` with only the id of the front, on the model of the session, named in the call/)
 })
 
 test('the worker never commits, and has no fixed model, because the coordinator chooses it by the item', () => {
