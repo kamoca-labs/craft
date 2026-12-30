@@ -7,7 +7,7 @@ import { ROOT } from './helpers.ts'
 const USER_ONLY = ['doc', 'master', 'multiagents', 'plan']
 const REMOVED_ENTRY = /\/craft:craft\b|`craft:craft`|skills\/craft\/|\.\.\/craft\//
 const MODEL_INVOCABLE = ['front', 'hook', 'memory', 'retro']
-const AGENTS = ['goldfish', 'verifier', 'worker']
+const AGENTS = ['goldfish', 'reader', 'verifier', 'worker']
 const RULE_OF_MESSAGE: Record<string, string> = { 'front-paths': 'front-roles', 'front-verdict': 'front-roles', 'front-subagent': 'front-roles', 'front-coordinator': 'front-roles' }
 const MOVED_TO_CODE = /\bcraft:(setup|audit|atdd|i18n|verify)\b|codebase-map|references\/(atdd|naming|i18n|filtered-tests|clean-tests)\.md/
 const DESCRIPTION_LIMIT = 300
@@ -100,8 +100,18 @@ test('the verifier edits nothing, starts without a summary and checks every row'
 
 test('the worker never commits, and has no fixed model, because the coordinator chooses it by the item', () => {
   for (const line of [/^name: worker$/m, /never commit/, /Never run the full suite/]) assert.match(agentText('worker'), line)
-  assert.deepStrictEqual(AGENTS.filter((agent) => /^model:/m.test(agentText(agent))), ['goldfish'])
+  assert.deepStrictEqual(AGENTS.filter((agent) => /^model:/m.test(agentText(agent))), ['goldfish', 'reader'])
   assert.match(read('skills/master/references/team/subagents.md'), /Choose the model at each start/)
+})
+
+test('small code with a test goes to the small model, in the rule and in the message of the hook', () => {
+  assert.match(read('skills/master/references/team/subagents.md'), /a small model[^\n]*small code with a test that proves it/)
+  assert.match(read('hooks/locales/en.json'), /\(haiku\)[^\n]*small code with a test that proves it/)
+})
+
+test('the reader only reads, on a small model, and gives the place of each fact', () => {
+  for (const line of [/^model: haiku$/m, /^tools: Read, Bash$/m, /the file and the line/, /NOT FOUND/, /You do not judge/]) assert.match(agentText('reader'), line)
+  assert.match(read('skills/master/references/team/subagents.md'), /`craft:reader`/)
 })
 
 test('the worker has only the tools of its work', () => {

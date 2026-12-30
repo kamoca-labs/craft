@@ -27,7 +27,7 @@ test('allows any model that the call names', () => {
 })
 
 test('allows an agent that has its own model or cannot take one', () => {
-  for (const subagent_type of ['craft:goldfish', 'code:test:runner', 'fork', 'web-fetch', 'claude-code-guide', 'other-plugin:agent']) {
+  for (const subagent_type of ['craft:goldfish', 'craft:reader','code:test:runner', 'fork', 'web-fetch', 'claude-code-guide', 'other-plugin:agent']) {
     assert.strictEqual(start({ subagent_type }).status, 0, subagent_type)
   }
 })

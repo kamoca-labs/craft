@@ -1,7 +1,7 @@
 import { deny, readInput } from '../../lib.ts'
 
 const NEEDS_A_MODEL = /^(craft|code|design):|^(general-purpose|claude|Explore|Plan)$/
-const HAS_ITS_OWN_MODEL = ['craft:goldfish', 'code:test:runner']
+const HAS_ITS_OWN_MODEL = ['craft:goldfish', 'craft:reader','code:test:runner']
 const DEFAULT_AGENT = 'general-purpose'
 
 const input = readInput()

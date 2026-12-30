@@ -10,6 +10,12 @@
     ],
     "PreToolUse": [
       {
+        "matcher": "Read",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/rules/workflow/large-read.ts\"", "timeout": 10, "statusMessage": "craft:large-read: is the whole file needed?" }
+        ]
+      },
+      {
         "matcher": "Agent|Task",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/rules/workflow/agent-model.ts\"", "timeout": 10, "statusMessage": "craft:agent-model: model chosen?" }

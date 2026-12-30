@@ -6,7 +6,7 @@ import { boardDir, inProgress, readBoard, readFronts } from './fronts.ts'
 
 export type HookInput = {
   tool_name?: string
-  tool_input: { command?: string, file_path?: string, subagent_type?: string, model?: string }
+  tool_input: { command?: string, file_path?: string, subagent_type?: string, model?: string, offset?: number, limit?: number }
   last_assistant_message?: string
   stop_hook_active?: boolean
   background_tasks?: unknown[]

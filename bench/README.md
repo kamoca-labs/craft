@@ -2,7 +2,7 @@
 
 This benchmark measures what craft changes in the code that Claude writes. Each cell is a real headless Claude Code session that edits a small seeded repo. The same model runs the same ticket twice: once without craft (`baseline`) and once with craft loaded from this repo (`craft`). The score comes from what the session leaves in the repo.
 
-**Out of date since the split of craft and code.** The code rules (test first, filtered runs, the principles) are now in the plugin `code`, and the arm `craft` loads only craft. A new run would measure the workflow without the code rules. Before the next run, add an arm that loads both plugins, and give each seed a recorded setup. The older results are valid for the version that they name.
+The code rules (test first, filtered runs, the principles) are in the plugin `code`. The arm `craft-code` loads both plugins, and gives each seed a recorded setup. The arm `craft` loads only the workflow. The older results are valid for the version that they name.
 
 ## Tasks
 
@@ -67,6 +67,8 @@ node bench/run.ts --model sonnet --workers 5         # all tasks, both arms
 node bench/run.ts --task split-bill,csv-export       # some tasks
 node bench/run.ts --runs 3                           # 3 runs per cell
 node bench/run.ts --web                              # also allow WebSearch and WebFetch
+node bench/run.ts --arms baseline@haiku,baseline@sonnet,craft-code@haiku,craft-code@sonnet   # one model per arm
+CODE_PLUGIN_DIR=<checkout> node bench/run.ts --arms baseline,craft-code   # code from another checkout (default: ../code)
 CRAFT_LEAN_DIR=<checkout> node bench/run.ts --arms baseline,craft-lean   # craft from another checkout
 node bench/run.ts --report bench/runs/<stamp>        # report again from kept cells
 ```
